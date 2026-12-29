@@ -1,0 +1,2450 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANIMASI GURU STUDIO — Offline Educational Video Creator</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEME (Cream, Pastel Pink, Light Brown, White, Soft Rose)
+       Zero external CDN/fonts required — 100% local system stack.
+       ========================================================================== */
+    :root {
+      --bg-cream: #fdf7f2;
+      --bg-surface: #ffffff;
+      --bg-soft: #faf0ea;
+      --pink-pastel: #f8dce4;
+      --rose-soft: #e58fa6;
+      --rose-deep: #c96884;
+      --brown-light: #8c6a58;
+      --brown-dark: #4a352b;
+      --border-soft: #ead8cf;
+      --text-main: #3d2c24;
+      --text-muted: #7a6257;
+      --success: #2e8b67;
+      --warning: #b87a14;
+      --danger: #b84255;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 2px 8px rgba(74, 53, 43, 0.06);
+      --shadow-md: 0 8px 24px rgba(74, 53, 43, 0.1);
+      --font-ui: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-cream);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 268px;
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+
+    .brand {
+      padding: 18px 18px 14px;
+      background: linear-gradient(135deg, var(--pink-pastel), var(--bg-soft));
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--rose-deep), var(--brown-light));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.3px;
+      color: var(--brown-dark);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--brown-light);
+      margin-top: 2px;
+    }
+
+    .nav-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      margin-bottom: 4px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-main);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-soft);
+      border-color: var(--border-soft);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(90deg, var(--pink-pastel), #fff5f8);
+      border-color: var(--rose-soft);
+      color: var(--brown-dark);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: var(--bg-soft);
+      color: var(--brown-light);
+      font-size: 11px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .nav-btn.active .nav-num {
+      background: var(--rose-deep);
+      color: #fff;
+    }
+
+    .sidebar-footer {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border-soft);
+      background: var(--bg-soft);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #e7f6ef;
+      color: var(--success);
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    /* Main Workspace */
+    .main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(253, 247, 242, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-surface);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--brown-dark);
+    }
+
+    .project-badge {
+      font-size: 12px;
+      color: var(--brown-light);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .content {
+      padding: 22px;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--brown-dark);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+
+    /* Form Controls */
+    .field { margin-bottom: 12px; }
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--brown-dark);
+      margin-bottom: 5px;
+    }
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: #fffdfb;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+    textarea { min-height: 82px; resize: vertical; }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--rose-deep);
+      box-shadow: 0 0 0 3px rgba(201, 104, 132, 0.15);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-surface);
+      color: var(--brown-dark);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    .btn:hover { background: var(--bg-soft); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--rose-deep), var(--brown-light));
+      color: #fff;
+      border-color: transparent;
+    }
+    .btn-primary:hover { filter: brightness(1.05); }
+    .btn-soft {
+      background: var(--pink-pastel);
+      border-color: var(--rose-soft);
+      color: var(--brown-dark);
+    }
+    .btn-danger {
+      background: #fdecef;
+      border-color: #f3c1ca;
+      color: var(--danger);
+    }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    /* KPI / Stat Cards */
+    .stat-card {
+      background: linear-gradient(180deg, #fff, var(--bg-soft));
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .stat-val { font-size: 26px; font-weight: 800; color: var(--brown-dark); margin-top: 4px; }
+
+    /* Vertical 9:16 Stage */
+    .stage-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .canvas-frame {
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 9 / 16;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 4px solid var(--brown-dark);
+      box-shadow: var(--shadow-md);
+      background: #1d1614;
+      position: relative;
+    }
+    #previewCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Scene Cards & Timeline */
+    .scene-item {
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: #fffdfb;
+      margin-bottom: 12px;
+    }
+    .scene-item.active-scene {
+      border-color: var(--rose-deep);
+      background: #fff6f8;
+    }
+    .timeline-track {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 12px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+    }
+    .tl-block {
+      min-width: 170px;
+      background: #fff;
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      cursor: grab;
+      flex-shrink: 0;
+    }
+    .tl-block.dragging { opacity: 0.5; border-style: dashed; }
+    .tl-block.selected { border-color: var(--rose-deep); background: var(--pink-pastel); }
+
+    /* Toast / Message Box */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+    }
+    .toast {
+      background: var(--brown-dark);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-md);
+      font-size: 13px;
+      border-left: 4px solid var(--rose-soft);
+    }
+
+    /* Helpers */
+    .hidden { display: none !important; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .muted { color: var(--text-muted); font-size: 12.5px; }
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--pink-pastel);
+      color: var(--brown-dark);
+    }
+    .progress-bar {
+      width: 100%;
+      height: 14px;
+      background: var(--bg-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-soft);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--rose-deep), var(--brown-light));
+      transition: width 0.2s ease;
+    }
+
+    .char-preview-box {
+      width: 240px;
+      height: 240px;
+      border-radius: 18px;
+      border: 2px dashed var(--rose-soft);
+      background: var(--bg-soft);
+      overflow: hidden;
+      position: relative;
+      margin: 0 auto 12px;
+    }
+    .char-preview-box canvas { width: 100%; height: 100%; display: block; }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .mobile-menu-btn { display: inline-grid; place-items: center; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- SIDEBAR NAVIGATION (14 Menus) -->
+    <aside id="sidebar" class="sidebar" aria-label="Navigasi Utama">
+      <div class="brand">
+        <div class="brand-logo">AG</div>
+        <div>
+          <div class="brand-title">ANIMASI GURU STUDIO</div>
+          <div class="brand-sub">Offline Video Creator 9:16</div>
+        </div>
+      </div>
+      <nav id="navList" class="nav-scroll"></nav>
+      <div class="sidebar-footer">
+        <span id="offlineStatus" class="status-pill">● Mode Offline</span>
+        <span id="storageCount">0 Proyek</span>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Buka Menu">☰</button>
+          <h1 id="pageTitle" class="page-title">Beranda</h1>
+          <span id="activeProjectBadge" class="project-badge">Proyek: Belum disimpan</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-sm btn-soft" onclick="saveCurrentProject()">💾 Simpan</button>
+          <button class="btn btn-sm" onclick="navigateTo('preview')">▶ Pratinjau</button>
+          <button class="btn btn-sm btn-primary" onclick="navigateTo('export')">⬇ Ekspor</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- 1. BERANDA -->
+        <section id="view-home" class="view">
+          <div class="grid-4" style="margin-bottom:16px;">
+            <div class="stat-card">
+              <div class="stat-label">Total Adegan</div>
+              <div id="statScenes" class="stat-val">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Estimasi Durasi</div>
+              <div id="statDuration" class="stat-val">0d</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Karakter Tersimpan</div>
+              <div id="statChars" class="stat-val">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Proyek IndexedDB</div>
+              <div id="statProjects" class="stat-val">0</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Alur Cepat Pembuatan Video Edukasi</h2>
+              </div>
+              <p class="muted">Semua proses berjalan 100% di perangkat Anda tanpa internet, tanpa login, dan tanpa API eksternal.</p>
+              <ol style="padding-left:18px; line-height:1.8; font-size:13.5px;">
+                <li><strong>Karakter Saya:</strong> Unggah foto wajah, atur crop & seragam guru.</li>
+                <li><strong>Generator Materi:</strong> Buat naskah edukasi Bahasa Indonesia secara lokal.</li>
+                <li><strong>Generator Adegan:</strong> Pecah materi menjadi 5, 6, 8, atau 10 adegan.</li>
+                <li><strong>Studio Narasi & Animasi:</strong> Rekam suara sendiri & atur gerakan.</li>
+                <li><strong>Pratinjau & Ekspor:</strong> Tinjau 9:16 lalu unduh video ke perangkat.</li>
+              </ol>
+              <div class="row" style="margin-top:12px;">
+                <button class="btn btn-primary" onclick="navigateTo('generator')">Mulai Generator Materi</button>
+                <button class="btn btn-soft" onclick="createNewProject()">+ Proyek Baru</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Checklist Kesiapan Offline</h2>
+              </div>
+              <ul id="readinessList" style="list-style:none; padding:0; margin:0; font-size:13px; line-height:2;"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. KARAKTER SAYA -->
+        <section id="view-characters" class="view hidden">
+          <div class="grid-2">
+            <div class="card">
+              <h2 class="card-title" style="margin-bottom:12px;">Foto Presenter & Seragam Guru</h2>
+              <div class="field">
+                <label>Upload Foto (JPG, PNG, WebP)</label>
+                <input id="photoUpload" type="file" accept="image/jpeg,image/png,image/webp" />
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label>Nama Karakter</label>
+                  <input id="charName" type="text" value="Bu Guru Rina" />
+                </div>
+                <div class="field">
+                  <label>Template / Seragam Guru</label>
+                  <select id="charUniform" onchange="renderCharacterPreview()">
+                    <option value="batik">Batik Guru Nusantara</option>
+                    <option value="korpri">Seragam Formal / Blazer</option>
+                    <option value="khaki">PNS / Khaki Cokelat</option>
+                    <option value="pastel">Cardigan Pastel Guru</option>
+                    <option value="none">Tanpa Seragam (Foto Saja)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid-3">
+                <div class="field">
+                  <label>Zoom / Crop (<span id="lblCropScale">1.15</span>x)</label>
+                  <input id="charScale" type="range" min="0.7" max="2.2" step="0.05" value="1.15" oninput="renderCharacterPreview()" />
+                </div>
+                <div class="field">
+                  <label>Geser X</label>
+                  <input id="charOffsetX" type="range" min="-80" max="80" step="2" value="0" oninput="renderCharacterPreview()" />
+                </div>
+                <div class="field">
+                  <label>Geser Y</label>
+                  <input id="charOffsetY" type="range" min="-80" max="80" step="2" value="0" oninput="renderCharacterPreview()" />
+                </div>
+              </div>
+              <div class="field">
+                <label>Pose Karakter</label>
+                <select id="charPose" onchange="renderCharacterPreview()">
+                  <option value="menyapa">Menyapa Ramah</option>
+                  <option value="menunjuk">Menunjuk Papan Materi</option>
+                  <option value="menjelaskan">Menjelaskan Dua Tangan</option>
+                  <option value="antusias">Antusias / Beri Semangat</option>
+                </select>
+              </div>
+              <div class="row">
+                <button class="btn btn-soft" onclick="removeBgHeuristic()">✨ Hapus Latar Lokal (Sederhana)</button>
+                <button class="btn btn-primary" onclick="saveCharacterToDB()">💾 Simpan Karakter</button>
+              </div>
+              <p class="muted" style="margin-top:10px;">
+                Catatan Lokal: Aplikasi tidak mengklaim konversi 3D otomatis tanpa model AI lokal. Presenter menggunakan foto asli dengan bingkai seragam & animasi gerakan terprogram.
+              </p>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title" style="margin-bottom:12px;">Pratinjau Karakter & Koleksi</h2>
+              <div class="char-preview-box">
+                <canvas id="charCanvas" width="360" height="360"></canvas>
+              </div>
+              <div class="row" style="justify-content:center; margin-bottom:14px;">
+                <button class="btn btn-sm btn-primary" onclick="applyCharacterToProject()">Gunakan di Proyek Aktif</button>
+              </div>
+              <h3 style="font-size:13.5px; margin:0 0 8px;">Karakter Tersimpan (IndexedDB)</h3>
+              <div id="savedCharactersList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. GENERATOR MATERI -->
+        <section id="view-generator" class="view hidden">
+          <div class="grid-2">
+            <div class="card">
+              <h2 class="card-title" style="margin-bottom:12px;">Formulir Materi Edukasi</h2>
+              <div class="field">
+                <label>Judul Video</label>
+                <input id="matTitle" type="text" value="Mengenal Pecahan Sederhana" />
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label>Jenjang Pendidikan</label>
+                  <select id="matLevel">
+                    <option>PAUD / TK</option>
+                    <option selected>SD / MI</option>
+                    <option>SMP / MTs</option>
+                    <option>SMA / SMK / MA</option>
+                    <option>Umum / Pelatihan</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Mata Pelajaran</label>
+                  <input id="matSubject" type="text" value="Matematika" />
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label>Kelas / Fase</label>
+                  <input id="matGrade" type="text" value="Kelas 3 / Fase B" />
+                </div>
+                <div class="field">
+                  <label>Topik</label>
+                  <input id="matTopic" type="text" value="Setengah, Seperempat, dan Bagian Utuh" />
+                </div>
+              </div>
+              <div class="field">
+                <label>Tujuan Pembelajaran</label>
+                <textarea id="matGoal">Siswa mampu memahami konsep pecahan sederhana melalui contoh benda sehari-hari seperti pizza dan kue.</textarea>
+              </div>
+              <div class="grid-3">
+                <div class="field">
+                  <label>Target Penonton</label>
+                  <input id="matAudience" type="text" value="Siswa & Orang Tua" />
+                </div>
+                <div class="field">
+                  <label>Durasi Target</label>
+                  <select id="matDuration">
+                    <option value="45">45 detik</option>
+                    <option value="60" selected>60 detik</option>
+                    <option value="90">90 detik</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Gaya Penyampaian</label>
+                  <select id="matStyle">
+                    <option selected>Ramah & Komunikatif</option>
+                    <option>Ceria & Bermain</option>
+                    <option>Tegas & Terstruktur</option>
+                    <option>Bercerita (Storytelling)</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn btn-primary" onclick="generateMaterial()">⚡ GENERATE MATERI</button>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Hasil Materi Lokal</h2>
+                <button class="btn btn-sm btn-soft" onclick="sendMaterialToScenes()">Buat Adegan dari Materi →</button>
+              </div>
+              <div id="materialOutput" style="font-size:13.5px; line-height:1.65;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. GENERATOR ADEGAN -->
+        <section id="view-scenes" class="view hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Storyboard & Generator Adegan</h2>
+              <div class="row">
+                <select id="sceneCountSelect" style="width:auto;">
+                  <option value="5">5 Adegan</option>
+                  <option value="6" selected>6 Adegan</option>
+                  <option value="8">8 Adegan</option>
+                  <option value="10">10 Adegan</option>
+                </select>
+                <button class="btn btn-primary btn-sm" onclick="rebuildScenesFromMaterial()">Generate Adegan</button>
+                <button class="btn btn-soft btn-sm" onclick="addScene()">+ Tambah Adegan</button>
+              </div>
+            </div>
+            <div id="scenesEditorList"></div>
+          </div>
+        </section>
+
+        <!-- 5. STUDIO DESAIN -->
+        <section id="view-design" class="view hidden">
+          <div class="grid-2">
+            <div class="card">
+              <h2 class="card-title" style="margin-bottom:12px;">Template & Latar Belakang Lokal</h2>
+              <div class="field">
+                <label>Latar Belakang</label>
+                <select id="designBg" onchange="updateDesignFromForm()">
+                  <option value="pastel">Background Pastel Edukasi</option>
+                  <option value="kelas">Background Ruang Kelas</option>
+                  <option value="lab">Background Laboratorium</option>
+                  <option value="perpustakaan">Background Perpustakaan</option>
+                </select>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label>Ilustrasi Pendukung</label>
+                  <select id="designProp" onchange="updateDesignFromForm()">
+                    <option value="buku">Buku & Alat Tulis</option>
+                    <option value="sains">Atom & Mikroskop</option>
+                    <option value="bintang">Bintang & Papan Skor</option>
+                    <option value="none">Minimalis</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Font Layar</label>
+                  <select id="designFont" onchange="updateDesignFromForm()">
+                    <option value='"Segoe UI", Arial, sans-serif'>Sans-Serif Modern</option>
+                    <option value='Georgia, "Times New Roman", serif'>Serif Edukasi</option>
+                    <option value='"Trebuchet MS", sans-serif'>Rounded Guru</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid-3">
+                <div class="field">
+                  <label>Warna Kartu</label>
+                  <input id="designCardColor" type="color" value="#ffffff" onchange="updateDesignFromForm()" />
+                </div>
+                <div class="field">
+                  <label>Warna Aksen</label>
+                  <input id="designAccentColor" type="color" value="#c96884" onchange="updateDesignFromForm()" />
+                </div>
+                <div class="field">
+                  <label>Posisi Teks</label>
+                  <select id="designTextPos" onchange="updateDesignFromForm()">
+                    <option value="top">Atas</option>
+                    <option value="middle">Tengah</option>
+                    <option value="bottom">Bawah</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <h2 class="card-title" style="margin-bottom:12px;">Pratinjau Desain</h2>
+              <div class="stage-wrap">
+                <div class="canvas-frame">
+                  <canvas id="designCanvas" width="540" height="960"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. STUDIO NARASI -->
+        <section id="view-audio" class="view hidden">
+          <div class="grid-2">
+            <div class="card">
+              <h2 class="card-title" style="margin-bottom:12px;">Rekam Suara & Audio Narasi</h2>
+              <div class="field">
+                <label>Pilih Adegan untuk Sinkronisasi Audio</label>
+                <select id="audioSceneSelect" onchange="loadAudioSceneUI()"></select>
+              </div>
+              <div class="row" style="margin-bottom:12px;">
+                <button id="btnRecord" class="btn btn-primary" onclick="toggleRecording()">🎙 Rekam Suara</button>
+                <button class="btn" onclick="playSceneAudio()">▶ Putar</button>
+                <button class="btn" onclick="stopSceneAudio()">⏹ Stop</button>
+                <button class="btn btn-danger btn-sm" onclick="clearSceneAudio()">Hapus Audio</button>
+              </div>
+              <div class="field">
+                <label>Upload Audio (MP3 / WAV)</label>
+                <input id="audioUpload" type="file" accept="audio/mpeg,audio/wav,audio/mp3,audio/ogg,audio/webm" />
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label>Potong Awal (detik)</label>
+                  <input id="audioTrimStart" type="number" min="0" step="0.5" value="0" onchange="saveAudioSettings()" />
+                </div>
+                <div class="field">
+                  <label>Potong Akhir (detik, 0 = penuh)</label>
+                  <input id="audioTrimEnd" type="number" min="0" step="0.5" value="0" onchange="saveAudioSettings()" />
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label>Volume (<span id="lblVol">100</span>%)</label>
+                  <input id="audioVolume" type="range" min="0" max="1.5" step="0.05" value="1" oninput="saveAudioSettings()" />
+                </div>
+                <div class="field">
+                  <label>Kecepatan (<span id="lblRate">1.0</span>x)</label>
+                  <input id="audioRate" type="range" min="0.7" max="1.4" step="0.05" value="1" oninput="saveAudioSettings()" />
+                </div>
+              </div>
+              <p class="muted">TTS online tidak digunakan. Gunakan rekaman suara langsung atau file MP3/WAV lokal.</p>
+            </div>
+            <div class="card">
+              <h2 class="card-title" style="margin-bottom:12px;">Status Audio Per Adegan</h2>
+              <div id="audioStatusList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. STUDIO ANIMASI -->
+        <section id="view-animation" class="view hidden">
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:12px;">Efek & Gerakan Lokal</h2>
+            <div class="grid-3">
+              <div class="field">
+                <label>Adegan Target</label>
+                <select id="animSceneSelect" onchange="loadAnimSceneUI()"></select>
+              </div>
+              <div class="field">
+                <label>Efek Kamera / Layar</label>
+                <select id="animEffect" onchange="saveAnimSceneUI()">
+                  <option value="fadeIn">Fade In</option>
+                  <option value="fadeOut">Fade Out</option>
+                  <option value="zoomIn">Zoom In</option>
+                  <option value="zoomOut">Zoom Out</option>
+                  <option value="slide">Slide</option>
+                  <option value="pan">Pan</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Gerakan Karakter</label>
+                <select id="animCharMove" onchange="saveAnimSceneUI()">
+                  <option value="menunjuk">Gerakan Menunjuk</option>
+                  <option value="tangan">Gerakan Tangan</option>
+                  <option value="masukKeluar">Masuk & Keluar</option>
+                  <option value="kedip">Efek Kedipan / Napas</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Transisi Antaradegan</label>
+                <select id="animTransition" onchange="saveAnimSceneUI()">
+                  <option value="fade">Fade</option>
+                  <option value="slide">Slide</option>
+                  <option value="zoom">Zoom</option>
+                  <option value="cut">Cut</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Posisi Karakter</label>
+                <select id="animCharPos" onchange="saveAnimSceneUI()">
+                  <option value="right">Kanan Bawah</option>
+                  <option value="left">Kiri Bawah</option>
+                  <option value="center">Tengah Bawah</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-soft" onclick="navigateTo('preview')">Buka Pratinjau Animasi →</button>
+          </div>
+        </section>
+
+        <!-- 8. SUBTITLE -->
+        <section id="view-subtitle" class="view hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Pengaturan Subtitle & Teks Layar</h2>
+              <label class="row" style="margin:0; cursor:pointer;">
+                <input id="subEnabled" type="checkbox" checked onchange="saveSubtitleSettings()" />
+                <span>Tampilkan Subtitle</span>
+              </label>
+            </div>
+            <div class="grid-3">
+              <div class="field">
+                <label>Ukuran Font (px)</label>
+                <input id="subSize" type="number" min="16" max="54" value="28" onchange="saveSubtitleSettings()" />
+              </div>
+              <div class="field">
+                <label>Warna Teks</label>
+                <input id="subColor" type="color" value="#ffffff" onchange="saveSubtitleSettings()" />
+              </div>
+              <div class="field">
+                <label>Latar Belakang Subtitle</label>
+                <input id="subBg" type="color" value="#3d2c24" onchange="saveSubtitleSettings()" />
+              </div>
+            </div>
+            <div id="subtitleEditorList"></div>
+          </div>
+        </section>
+
+        <!-- 9. TIMELINE VIDEO -->
+        <section id="view-timeline" class="view hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Timeline Visual (Drag & Drop Urutan Adegan)</h2>
+              <div class="row">
+                <label class="row" style="margin:0; font-size:12.5px;">
+                  <span>Musik Latar (Opsional):</span>
+                  <input id="bgmUpload" type="file" accept="audio/*" style="width:auto;" />
+                </label>
+              </div>
+            </div>
+            <div id="timelineTrack" class="timeline-track"></div>
+            <div id="timelineInspector" style="margin-top:14px;"></div>
+          </div>
+        </section>
+
+        <!-- 10. PRATINJAU VIDEO -->
+        <section id="view-preview" class="view hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="stage-wrap">
+                <div class="canvas-frame">
+                  <canvas id="previewCanvas" width="540" height="960"></canvas>
+                </div>
+                <div class="row">
+                  <button class="btn" onclick="prevPreviewScene()">⏮ Prev</button>
+                  <button id="btnPlayPause" class="btn btn-primary" onclick="togglePreviewPlay()">▶ Putar</button>
+                  <button class="btn" onclick="nextPreviewScene()">Next ⏭</button>
+                </div>
+                <div id="previewMeta" class="muted">Adegan 1 / 1</div>
+              </div>
+            </div>
+            <div class="card">
+              <h2 class="card-title" style="margin-bottom:12px;">Edit Cepat Adegan Aktif</h2>
+              <div class="field">
+                <label>Judul Adegan</label>
+                <input id="quickTitle" type="text" oninput="applyQuickEdit()" />
+              </div>
+              <div class="field">
+                <label>Tulisan pada Layar</label>
+                <textarea id="quickScreenText" oninput="applyQuickEdit()"></textarea>
+              </div>
+              <div class="field">
+                <label>Narasi / Subtitle</label>
+                <textarea id="quickNarration" oninput="applyQuickEdit()"></textarea>
+              </div>
+              <div class="row">
+                <button class="btn btn-soft" onclick="navigateTo('characters')">Ganti Karakter</button>
+                <button class="btn btn-primary" onclick="navigateTo('export')">Lanjut Ekspor Video →</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 11. PROYEK SAYA -->
+        <section id="view-projects" class="view hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Manajemen Proyek (IndexedDB)</h2>
+              <div class="row">
+                <button class="btn btn-primary btn-sm" onclick="createNewProject()">+ Proyek Baru</button>
+                <button class="btn btn-soft btn-sm" onclick="exportProjectBackup()">⬇ Backup JSON</button>
+                <label class="btn btn-sm" style="margin:0; cursor:pointer;">
+                  ⬆ Restore JSON
+                  <input id="restoreFileInput" type="file" accept="application/json" class="hidden" onchange="importProjectBackup(event)" />
+                </label>
+              </div>
+            </div>
+            <div id="projectsList"></div>
+          </div>
+        </section>
+
+        <!-- 12. EKSPOR VIDEO -->
+        <section id="view-export" class="view hidden">
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:12px;">Ekspor Video Vertikal 9:16 (Offline)</h2>
+            <div class="grid-4">
+              <div class="field">
+                <label>Rasio</label>
+                <input type="text" value="9:16 (Vertikal)" disabled />
+              </div>
+              <div class="field">
+                <label>Resolusi</label>
+                <select id="exportRes">
+                  <option value="720">720p (720×1280)</option>
+                  <option value="1080">1080p (1080×1920)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Frame Rate</label>
+                <input type="text" value="30 FPS" disabled />
+              </div>
+              <div class="field">
+                <label>Format Keluaran</label>
+                <select id="exportFormat">
+                  <option value="webm">WebM (MediaRecorder Lokal)</option>
+                  <option value="mp4-check">MP4 (Jika Encoder Lokal Tersedia)</option>
+                </select>
+              </div>
+            </div>
+            <div class="row" style="margin-bottom:14px;">
+              <button id="btnExportVideo" class="btn btn-primary" onclick="startVideoExport()">🎬 Mulai Ekspor Video</button>
+              <a id="downloadVideoLink" class="btn btn-soft hidden" download="animasi-guru-studio.webm">💾 Unduh Hasil Video</a>
+            </div>
+            <div class="progress-bar"><div id="exportProgressFill" class="progress-fill"></div></div>
+            <p id="exportStatusText" class="muted" style="margin-top:8px;">Siap mengekspor proyek aktif secara lokal.</p>
+          </div>
+        </section>
+
+        <!-- 13. PENGATURAN -->
+        <section id="view-settings" class="view hidden">
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:12px;">Pengaturan Aplikasi & Paket Offline</h2>
+            <p class="muted">
+              Struktur folder offline yang direkomendasikan: <code>ANIMASI-GURU-STUDIO/</code> berisi <code>index.html</code>, <code>style.css</code>, <code>app.js</code>, <code>manifest.json</code>, <code>sw.js</code>, <code>assets/</code>, <code>icons/</code>, <code>templates/</code>, <code>characters/</code>, <code>audio/</code>, <code>libraries/</code>, dan <code>README.txt</code>.
+            </p>
+            <div class="row" style="margin-bottom:14px;">
+              <button class="btn btn-soft" onclick="downloadOfflineManifest()">Unduh manifest.json</button>
+              <button class="btn btn-soft" onclick="downloadOfflineSW()">Unduh sw.js</button>
+              <button class="btn" onclick="downloadOfflineReadme()">Unduh README.txt</button>
+            </div>
+            <div id="settingsDiagnostics" class="muted"></div>
+          </div>
+        </section>
+
+        <!-- 14. PANDUAN PENGGUNAAN -->
+        <section id="view-guide" class="view hidden">
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:12px;">Panduan Penggunaan ANIMASI GURU STUDIO</h2>
+            <ol style="line-height:1.9; font-size:13.5px;">
+              <li><strong>Bekerja Offline:</strong> Setelah halaman dimuat atau dipasang di server lokal / PWA, matikan Wi-Fi/data seluler. Semua fitur tetap berjalan.</li>
+              <li><strong>Karakter Foto:</strong> Unggah foto guru (JPG/PNG/WebP), sesuaikan crop, pilih seragam, lalu simpan ke IndexedDB.</li>
+              <li><strong>Materi & Adegan:</strong> Isi formulir di <em>Generator Materi</em>, klik <em>GENERATE MATERI</em>, lalu pecah menjadi 5–10 adegan.</li>
+              <li><strong>Narasi:</strong> Rekam suara langsung menggunakan mikrofon perangkat atau unggah MP3/WAV per adegan.</li>
+              <li><strong>Ekspor:</strong> Buka <em>Ekspor Video</em>, pilih 720p/1080p (9:16, 30 FPS), dan simpan file ke perangkat.</li>
+            </ol>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    /* ========================================================================
+       ANIMASI GURU STUDIO — Core Offline Application Logic
+       ======================================================================== */
+    const MENUS = [
+      { id: "home", num: 1, label: "Beranda" },
+      { id: "characters", num: 2, label: "Karakter Saya" },
+      { id: "generator", num: 3, label: "Generator Materi" },
+      { id: "scenes", num: 4, label: "Generator Adegan" },
+      { id: "design", num: 5, label: "Studio Desain" },
+      { id: "audio", num: 6, label: "Studio Narasi" },
+      { id: "animation", num: 7, label: "Studio Animasi" },
+      { id: "subtitle", num: 8, label: "Subtitle" },
+      { id: "timeline", num: 9, label: "Timeline Video" },
+      { id: "preview", num: 10, label: "Pratinjau Video" },
+      { id: "projects", num: 11, label: "Proyek Saya" },
+      { id: "export", num: 12, label: "Ekspor Video" },
+      { id: "settings", num: 13, label: "Pengaturan" },
+      { id: "guide", num: 14, label: "Panduan Penggunaan" }
+    ];
+
+    const DB_NAME = "AnimasiGuruStudioDB";
+    const DB_VERSION = 1;
+    let db = null;
+
+    // Application State
+    let state = {
+      currentMenu: "home",
+      activeSceneIndex: 0,
+      savedCharacters: [],
+      projectsList: [],
+      project: createDefaultProject()
+    };
+
+    // Runtime Media & Animation
+    let presenterImg = null;
+    let bgmAudioUrl = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let isRecording = false;
+    let activeAudioEl = null;
+    let isPlayingPreview = false;
+    let previewAnimId = null;
+    let previewSceneElapsed = 0;
+    let lastFrameTime = 0;
+    let isExporting = false;
+
+    function createDefaultProject() {
+      return {
+        id: "proj_" + Date.now(),
+        title: "Mengenal Pecahan Sederhana",
+        updatedAt: new Date().toISOString(),
+        character: {
+          name: "Bu Guru Rina",
+          uniform: "batik",
+          pose: "menyapa",
+          scale: 1.15,
+          offsetX: 0,
+          offsetY: 0,
+          photoDataUrl: ""
+        },
+        material: {
+          title: "Mengenal Pecahan Sederhana",
+          level: "SD / MI",
+          subject: "Matematika",
+          grade: "Kelas 3 / Fase B",
+          topic: "Setengah, Seperempat, dan Bagian Utuh",
+          goal: "Siswa mampu memahami konsep pecahan sederhana melalui contoh benda sehari-hari.",
+          audience: "Siswa & Orang Tua",
+          duration: 60,
+          style: "Ramah & Komunikatif",
+          intro: "Halo adik-adik! Hari ini kita belajar pecahan dengan cara yang seru.",
+          body: "Satu pizza utuh jika dibagi dua sama besar menjadi 1/2. Jika dibagi empat bagian sama besar, tiap bagian bernilai 1/4.",
+          conclusion: "Semakin banyak potongan sama besar, semakin kecil nilai tiap bagiannya.",
+          cta: "Yuk coba praktikkan di rumah bersama orang tua dan tulis jawabanmu di kolom komentar!"
+        },
+        design: {
+          bg: "pastel",
+          prop: "buku",
+          font: '"Segoe UI", Arial, sans-serif',
+          cardColor: "#ffffff",
+          accentColor: "#c96884",
+          textPos: "top"
+        },
+        subtitle: {
+          enabled: true,
+          size: 28,
+          color: "#ffffff",
+          bg: "#3d2c24"
+        },
+        bgmDataUrl: "",
+        scenes: [
+          {
+            id: "sc_1",
+            title: "Pembukaan & Sapaan",
+            visualDesc: "Guru menyapa di depan papan materi pastel",
+            narration: "Halo adik-adik! Bersama Bu Guru Rina, yuk kita belajar pecahan sederhana.",
+            dialog: "Siap belajar matematika hari ini?",
+            screenText: "PECAHAN SEDERHANA\nKelas 3 • Matematika",
+            position: "right",
+            movement: "menunjuk",
+            effect: "fadeIn",
+            transition: "fade",
+            prop: "buku",
+            duration: 6,
+            audioDataUrl: "",
+            audioTrimStart: 0,
+            audioTrimEnd: 0,
+            audioVolume: 1,
+            audioRate: 1
+          },
+          {
+            id: "sc_2",
+            title: "Konsep 1/2 Bagian",
+            visualDesc: "Ilustrasi membagi kue menjadi dua sama rata",
+            narration: "Satu bagian utuh dibagi dua sama besar disebut setengah atau 1/2.",
+            dialog: "Perhatikan garis pembaginya harus sama rata ya!",
+            screenText: "1/2 = SETENGAH\nDua bagian sama besar",
+            position: "left",
+            movement: "tangan",
+            effect: "zoomIn",
+            transition: "slide",
+            prop: "buku",
+            duration: 7,
+            audioDataUrl: "",
+            audioTrimStart: 0,
+            audioTrimEnd: 0,
+            audioVolume: 1,
+            audioRate: 1
+          },
+          {
+            id: "sc_3",
+            title: "Kesimpulan & CTA",
+            visualDesc: "Ringkasan materi dan ajakan latihan",
+            narration: "Hebat sekali! Yuk latihan membagi kertas lipat di rumah.",
+            dialog: "Sampai jumpa di video berikutnya!",
+            screenText: "KESIMPULAN\n1/2 > 1/4",
+            position: "right",
+            movement: "masukKeluar",
+            effect: "slide",
+            transition: "fade",
+            prop: "bintang",
+            duration: 6,
+            audioDataUrl: "",
+            audioTrimStart: 0,
+            audioTrimEnd: 0,
+            audioVolume: 1,
+            audioRate: 1
+          }
+        ]
+      };
+    }
+
+    /* ========================================================================
+       INDEXEDDB PERSISTENCE
+       ======================================================================== */
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains("projects")) {
+            d.createObjectStore("projects", { keyPath: "id" });
+          }
+          if (!d.objectStoreNames.contains("characters")) {
+            d.createObjectStore("characters", { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => { db = req.result; resolve(db); };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function idbPut(storeName, value) {
+      return new Promise((resolve, reject) => {
+        if (!db) return resolve();
+        const tx = db.transaction(storeName, "readwrite");
+        tx.objectStore(storeName).put(value);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function idbGetAll(storeName) {
+      return new Promise((resolve, reject) => {
+        if (!db) return resolve([]);
+        const tx = db.transaction(storeName, "readonly");
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function idbDelete(storeName, key) {
+      return new Promise((resolve, reject) => {
+        if (!db) return resolve();
+        const tx = db.transaction(storeName, "readwrite");
+        tx.objectStore(storeName).delete(key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    /* ========================================================================
+       NAVIGATION & UI INIT
+       ======================================================================== */
+    function initNavigation() {
+      const nav = document.getElementById("navList");
+      nav.innerHTML = MENUS.map(m => `
+        <button id="nav-${m.id}" class="nav-btn" onclick="navigateTo('${m.id}')">
+          <span class="nav-num">${m.num}</span>
+          <span>${m.label}</span>
+        </button>
+      `).join("");
+
+      document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+        document.getElementById("sidebar").classList.toggle("open");
+      });
+    }
+
+    function navigateTo(menuId) {
+      state.currentMenu = menuId;
+      document.querySelectorAll(".view").forEach(v => v.classList.add("hidden"));
+      const target = document.getElementById("view-" + menuId);
+      if (target) target.classList.remove("hidden");
+
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      const navBtn = document.getElementById("nav-" + menuId);
+      if (navBtn) navBtn.classList.add("active");
+
+      const menuObj = MENUS.find(m => m.id === menuId);
+      document.getElementById("pageTitle").textContent = menuObj ? menuObj.label : "Beranda";
+      document.getElementById("sidebar").classList.remove("open");
+
+      refreshActiveView();
+    }
+
+    function refreshActiveView() {
+      updateStats();
+      syncFormsFromProject();
+      switch (state.currentMenu) {
+        case "characters": renderCharacterPreview(); renderSavedCharacters(); break;
+        case "generator": renderMaterialOutput(); break;
+        case "scenes": renderScenesEditor(); break;
+        case "design": renderDesignCanvas(); break;
+        case "audio": populateSceneSelects(); loadAudioSceneUI(); renderAudioStatusList(); break;
+        case "animation": populateSceneSelects(); loadAnimSceneUI(); break;
+        case "subtitle": renderSubtitleEditor(); break;
+        case "timeline": renderTimeline(); break;
+        case "preview": syncQuickEdit(); drawStageFrame(document.getElementById("previewCanvas"), state.activeSceneIndex, 0.35); break;
+        case "projects": renderProjectsList(); break;
+        case "settings": renderDiagnostics(); break;
+      }
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function updateStats() {
+      const scenes = state.project.scenes || [];
+      const totalDur = scenes.reduce((acc, s) => acc + (Number(s.duration) || 5), 0);
+      document.getElementById("statScenes").textContent = scenes.length;
+      document.getElementById("statDuration").textContent = totalDur + "d";
+      document.getElementById("statChars").textContent = state.savedCharacters.length;
+      document.getElementById("statProjects").textContent = state.projectsList.length;
+      document.getElementById("storageCount").textContent = state.projectsList.length + " Proyek";
+      document.getElementById("activeProjectBadge").textContent = "Proyek: " + (state.project.title || "Tanpa Judul");
+
+      const checks = [
+        ["IndexedDB Lokal", !!window.indexedDB],
+        ["Canvas API 2D", !!document.createElement("canvas").getContext],
+        ["Web Audio / Rekaman", !!(navigator.mediaDevices && window.MediaRecorder)],
+        ["Foto Presenter Terpasang", !!state.project.character.photoDataUrl],
+        ["Materi & Adegan Siap", scenes.length > 0]
+      ];
+      document.getElementById("readinessList").innerHTML = checks.map(([label, ok]) =>
+        `<li>${ok ? "✅" : "⚠️"} <strong>${label}</strong> — ${ok ? "Siap" : "Perlu dilengkapi"}</li>`
+      ).join("");
+    }
+
+    /* ========================================================================
+       CHARACTER STUDIO (Photo Upload, Crop, Uniforms, Local BG Removal)
+       ======================================================================== */
+    function initCharacterEvents() {
+      document.getElementById("photoUpload").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          state.project.character.photoDataUrl = ev.target.result;
+          loadPresenterImage(ev.target.result, () => {
+            renderCharacterPreview();
+            showToast("Foto karakter berhasil dimuat.");
+          });
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function loadPresenterImage(dataUrl, cb) {
+      if (!dataUrl) { presenterImg = null; if (cb) cb(); return; }
+      const img = new Image();
+      img.onload = () => { presenterImg = img; if (cb) cb(); };
+      img.src = dataUrl;
+    }
+
+    function removeBgHeuristic() {
+      if (!presenterImg) { showToast("Unggah foto terlebih dahulu."); return; }
+      try {
+        const c = document.createElement("canvas");
+        c.width = presenterImg.width;
+        c.height = presenterImg.height;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(presenterImg, 0, 0);
+        const imgData = ctx.getImageData(0, 0, c.width, c.height);
+        const d = imgData.data;
+        const bgR = d[0], bgG = d[1], bgB = d[2];
+        for (let i = 0; i < d.length; i += 4) {
+          const dist = Math.hypot(d[i] - bgR, d[i + 1] - bgG, d[i + 2] - bgB);
+          if (dist < 42) d[i + 3] = 0;
+        }
+        ctx.putImageData(imgData, 0, 0);
+        const url = c.toDataURL("image/png");
+        state.project.character.photoDataUrl = url;
+        loadPresenterImage(url, () => {
+          renderCharacterPreview();
+          showToast("Latar belakang sederhana telah dibersihkan secara lokal.");
+        });
+      } catch (err) {
+        showToast("Gagal memproses latar belakang.");
+      }
+    }
+
+    function renderCharacterPreview() {
+      const scale = Number(document.getElementById("charScale").value) || 1.15;
+      const ox = Number(document.getElementById("charOffsetX").value) || 0;
+      const oy = Number(document.getElementById("charOffsetY").value) || 0;
+      const uniform = document.getElementById("charUniform").value;
+      document.getElementById("lblCropScale").textContent = scale.toFixed(2);
+
+      const canvas = document.getElementById("charCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Soft pastel backdrop
+      const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      grad.addColorStop(0, "#fdf7f2");
+      grad.addColorStop(1, "#f8dce4");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      drawCharacterFigure(ctx, canvas.width / 2, canvas.height * 0.62, 1.0, uniform, scale, ox, oy, 0);
+    }
+
+    function drawCharacterFigure(ctx, cx, cy, sizeScale, uniform, cropScale, ox, oy, t) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(sizeScale, sizeScale);
+
+      const bob = Math.sin(t * 3.2) * 5;
+      ctx.translate(0, bob);
+
+      // Uniform / shoulders
+      if (uniform !== "none") {
+        ctx.beginPath();
+        ctx.moveTo(-110, 145);
+        ctx.quadraticCurveTo(-105, 45, 0, 42);
+        ctx.quadraticCurveTo(105, 45, 110, 145);
+        ctx.closePath();
+
+        if (uniform === "batik") {
+          ctx.fillStyle = "#6d4837";
+          ctx.fill();
+          ctx.strokeStyle = "#f4cfa0";
+          ctx.lineWidth = 4;
+          ctx.stroke();
+        } else if (uniform === "korpri") {
+          ctx.fillStyle = "#3f5b8c";
+          ctx.fill();
+        } else if (uniform === "khaki") {
+          ctx.fillStyle = "#b8966b";
+          ctx.fill();
+        } else {
+          ctx.fillStyle = "#e58fa6";
+          ctx.fill();
+        }
+      }
+
+      // Circular Photo Portrait Frame
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, -35, 76, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.fillStyle = "#fff";
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = "#c96884";
+      ctx.stroke();
+      ctx.clip();
+
+      if (presenterImg) {
+        const aspect = presenterImg.width / presenterImg.height;
+        const baseW = aspect >= 1 ? 160 * aspect * cropScale : 160 * cropScale;
+        const baseH = aspect >= 1 ? 160 * cropScale : (160 / aspect) * cropScale;
+        ctx.drawImage(presenterImg, -baseW / 2 + ox, -35 - baseH / 2 + oy, baseW, baseH);
+      } else {
+        ctx.fillStyle = "#f8dce4";
+        ctx.fillRect(-90, -120, 180, 180);
+        ctx.fillStyle = "#4a352b";
+        ctx.font = "bold 46px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("👩‍🏫", 0, -18);
+      }
+      ctx.restore();
+      ctx.restore();
+    }
+
+    async function saveCharacterToDB() {
+      const charObj = {
+        id: "char_" + Date.now(),
+        name: document.getElementById("charName").value.trim() || "Guru",
+        uniform: document.getElementById("charUniform").value,
+        pose: document.getElementById("charPose").value,
+        scale: Number(document.getElementById("charScale").value),
+        offsetX: Number(document.getElementById("charOffsetX").value),
+        offsetY: Number(document.getElementById("charOffsetY").value),
+        photoDataUrl: state.project.character.photoDataUrl || ""
+      };
+      await idbPut("characters", charObj);
+      state.savedCharacters = await idbGetAll("characters");
+      renderSavedCharacters();
+      updateStats();
+      showToast("Karakter disimpan ke IndexedDB.");
+    }
+
+    function applyCharacterToProject() {
+      state.project.character = {
+        name: document.getElementById("charName").value.trim() || "Guru",
+        uniform: document.getElementById("charUniform").value,
+        pose: document.getElementById("charPose").value,
+        scale: Number(document.getElementById("charScale").value),
+        offsetX: Number(document.getElementById("charOffsetX").value),
+        offsetY: Number(document.getElementById("charOffsetY").value),
+        photoDataUrl: state.project.character.photoDataUrl || ""
+      };
+      showToast("Karakter diterapkan ke proyek aktif.");
+    }
+
+    function renderSavedCharacters() {
+      const el = document.getElementById("savedCharactersList");
+      if (!state.savedCharacters.length) {
+        el.innerHTML = `<p class="muted">Belum ada karakter tersimpan.</p>`;
+        return;
+      }
+      el.innerHTML = state.savedCharacters.map(c => `
+        <div class="scene-item row" style="justify-content:space-between;">
+          <div>
+            <strong>${escapeHtml(c.name)}</strong> <span class="pill">${escapeHtml(c.uniform)}</span>
+          </div>
+          <div class="row">
+            <button class="btn btn-sm btn-soft" onclick="useSavedCharacter('${c.id}')">Pakai</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteSavedCharacter('${c.id}')">Hapus</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function useSavedCharacter(id) {
+      const c = state.savedCharacters.find(x => x.id === id);
+      if (!c) return;
+      state.project.character = { ...c };
+      loadPresenterImage(c.photoDataUrl, () => {
+        syncFormsFromProject();
+        renderCharacterPreview();
+        showToast("Karakter " + c.name + " aktif.");
+      });
+    }
+
+    async function deleteSavedCharacter(id) {
+      await idbDelete("characters", id);
+      state.savedCharacters = await idbGetAll("characters");
+      renderSavedCharacters();
+      updateStats();
+    }
+
+    /* ========================================================================
+       MATERIAL & SCENE GENERATORS (Local Indonesian Templates)
+       ======================================================================== */
+    function generateMaterial() {
+      const m = state.project.material;
+      m.title = document.getElementById("matTitle").value.trim() || "Materi Edukasi";
+      m.level = document.getElementById("matLevel").value;
+      m.subject = document.getElementById("matSubject").value.trim() || "Umum";
+      m.grade = document.getElementById("matGrade").value.trim();
+      m.topic = document.getElementById("matTopic").value.trim();
+      m.goal = document.getElementById("matGoal").value.trim();
+      m.audience = document.getElementById("matAudience").value.trim();
+      m.duration = Number(document.getElementById("matDuration").value) || 60;
+      m.style = document.getElementById("matStyle").value;
+
+      m.intro = `Halo ${m.audience}! Hari ini kita belajar ${m.title} untuk ${m.level} (${m.grade}) dengan gaya ${m.style.toLowerCase()}.`;
+      m.body = `Fokus utama kita adalah ${m.topic}. Tujuan pembelajaran: ${m.goal}. Mari kita pelajari langkah demi langkah dengan contoh yang dekat dengan keseharian.`;
+      m.conclusion = `Ringkasnya, memahami ${m.topic} membantu kita menyelesaikan masalah di kelas maupun di rumah.`;
+      m.cta = `Silakan diskusikan contoh lain dari ${m.subject} bersama guru atau orang tua, lalu simpan video ini untuk belajar ulang!`;
+
+      state.project.title = m.title;
+      renderMaterialOutput();
+      updateStats();
+      showToast("Materi edukasi berhasil dibuat secara lokal.");
+    }
+
+    function renderMaterialOutput() {
+      const m = state.project.material;
+      document.getElementById("materialOutput").innerHTML = `
+        <p><strong>Judul:</strong> ${escapeHtml(m.title)}</p>
+        <p><strong>Pengantar:</strong> ${escapeHtml(m.intro)}</p>
+        <p><strong>Isi Materi:</strong> ${escapeHtml(m.body)}</p>
+        <p><strong>Narasi Presenter:</strong> ${escapeHtml(m.intro)} ${escapeHtml(m.body)}</p>
+        <p><strong>Kesimpulan:</strong> ${escapeHtml(m.conclusion)}</p>
+        <p><strong>CTA:</strong> ${escapeHtml(m.cta)}</p>
+      `;
+    }
+
+    function sendMaterialToScenes() {
+      rebuildScenesFromMaterial();
+      navigateTo("scenes");
+    }
+
+    function rebuildScenesFromMaterial() {
+      const count = Number(document.getElementById("sceneCountSelect")?.value || 6);
+      const m = state.project.material;
+      const totalDur = Number(m.duration) || 60;
+      const perScene = Math.max(4, Math.round(totalDur / count));
+      const positions = ["right", "left", "center"];
+      const movements = ["menunjuk", "tangan", "masukKeluar", "kedip"];
+      const effects = ["fadeIn", "zoomIn", "slide", "pan"];
+      const transitions = ["fade", "slide", "zoom", "cut"];
+
+      const templates = [
+        { title: "Pembukaan & Judul", text: m.title, narr: m.intro },
+        { title: "Tujuan Pembelajaran", text: "TUJUAN\n" + m.grade, narr: m.goal },
+        { title: "Konsep Utama I", text: m.subject.toUpperCase(), narr: m.body },
+        { title: "Contoh Sehari-hari", text: "CONTOH NYATA", narr: "Perhatikan bagaimana " + m.topic + " muncul di sekitar kita." },
+        { title: "Latihan Singkat", text: "AYO COBA!", narr: "Coba jawab dalam hati sebelum lanjut ke bagian berikutnya." },
+        { title: "Kesalahan Umum", text: "HATI-HATI", narr: "Pastikan membaca soal dengan teliti agar tidak keliru." },
+        { title: "Ringkasan Materi", text: "RINGKASAN", narr: m.conclusion },
+        { title: "Peta Konsep", text: "PETA KONSEP", narr: "Hubungkan ide utama dengan contoh yang sudah dipelajari." },
+        { title: "Refleksi Guru", text: "REFLEKSI", narr: "Bagian mana yang paling mudah kamu pahami hari ini?" },
+        { title: "Penutup & CTA", text: "TERIMA KASIH", narr: m.cta }
+      ];
+
+      state.project.scenes = Array.from({ length: count }, (_, idx) => {
+        const tpl = templates[idx % templates.length];
+        return {
+          id: "sc_" + (idx + 1) + "_" + Date.now(),
+          title: `Adegan ${idx + 1}: ${tpl.title}`,
+          visualDesc: `Ilustrasi ${m.subject} untuk ${tpl.title}`,
+          narration: tpl.narr,
+          dialog: tpl.title,
+          screenText: tpl.text,
+          position: positions[idx % positions.length],
+          movement: movements[idx % movements.length],
+          effect: effects[idx % effects.length],
+          transition: transitions[idx % transitions.length],
+          prop: state.project.design.prop || "buku",
+          duration: perScene,
+          audioDataUrl: "",
+          audioTrimStart: 0,
+          audioTrimEnd: 0,
+          audioVolume: 1,
+          audioRate: 1
+        };
+      });
+
+      state.activeSceneIndex = 0;
+      renderScenesEditor();
+      updateStats();
+      showToast(`${count} adegan berhasil dibuat.`);
+    }
+
+    function addScene() {
+      const n = state.project.scenes.length + 1;
+      state.project.scenes.push({
+        id: "sc_" + Date.now(),
+        title: `Adegan ${n}`,
+        visualDesc: "Latar edukasi dengan presenter",
+        narration: "Tambahkan narasi untuk adegan ini.",
+        dialog: "",
+        screenText: "POIN MATERI",
+        position: "right",
+        movement: "menunjuk",
+        effect: "fadeIn",
+        transition: "fade",
+        prop: "buku",
+        duration: 5,
+        audioDataUrl: "",
+        audioTrimStart: 0,
+        audioTrimEnd: 0,
+        audioVolume: 1,
+        audioRate: 1
+      });
+      renderScenesEditor();
+      updateStats();
+    }
+
+    function deleteScene(idx) {
+      if (state.project.scenes.length <= 1) { showToast("Minimal harus ada 1 adegan."); return; }
+      state.project.scenes.splice(idx, 1);
+      state.activeSceneIndex = Math.min(state.activeSceneIndex, state.project.scenes.length - 1);
+      renderScenesEditor();
+      updateStats();
+    }
+
+    function moveScene(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= state.project.scenes.length) return;
+      const arr = state.project.scenes;
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      state.activeSceneIndex = target;
+      renderScenesEditor();
+    }
+
+    function renderScenesEditor() {
+      const wrap = document.getElementById("scenesEditorList");
+      wrap.innerHTML = state.project.scenes.map((s, i) => `
+        <div class="scene-item ${i === state.activeSceneIndex ? "active-scene" : ""}">
+          <div class="card-header" style="margin-bottom:8px;">
+            <strong>#${i + 1} — ${escapeHtml(s.title)}</strong>
+            <div class="row">
+              <button class="btn btn-sm" onclick="moveScene(${i}, -1)">↑</button>
+              <button class="btn btn-sm" onclick="moveScene(${i}, 1)">↓</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteScene(${i})">Hapus</button>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label>Judul Adegan</label>
+              <input type="text" value="${escapeAttr(s.title)}" onchange="updateSceneField(${i}, 'title', this.value)" />
+            </div>
+            <div class="field">
+              <label>Durasi (detik)</label>
+              <input type="number" min="2" max="60" value="${s.duration}" onchange="updateSceneField(${i}, 'duration', Number(this.value) || 5)" />
+            </div>
+            <div class="field">
+              <label>Posisi Karakter</label>
+              <select onchange="updateSceneField(${i}, 'position', this.value)">
+                <option value="right" ${s.position === "right" ? "selected" : ""}>Kanan</option>
+                <option value="left" ${s.position === "left" ? "selected" : ""}>Kiri</option>
+                <option value="center" ${s.position === "center" ? "selected" : ""}>Tengah</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Tulisan pada Layar</label>
+              <textarea onchange="updateSceneField(${i}, 'screenText', this.value)">${escapeHtml(s.screenText)}</textarea>
+            </div>
+            <div class="field">
+              <label>Narasi / Dialog Presenter</label>
+              <textarea onchange="updateSceneField(${i}, 'narration', this.value)">${escapeHtml(s.narration)}</textarea>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function updateSceneField(idx, field, val) {
+      if (!state.project.scenes[idx]) return;
+      state.project.scenes[idx][field] = val;
+      updateStats();
+    }
+
+    /* ========================================================================
+       DESIGN STUDIO
+       ======================================================================== */
+    function updateDesignFromForm() {
+      state.project.design = {
+        bg: document.getElementById("designBg").value,
+        prop: document.getElementById("designProp").value,
+        font: document.getElementById("designFont").value,
+        cardColor: document.getElementById("designCardColor").value,
+        accentColor: document.getElementById("designAccentColor").value,
+        textPos: document.getElementById("designTextPos").value
+      };
+      renderDesignCanvas();
+    }
+
+    function renderDesignCanvas() {
+      drawStageFrame(document.getElementById("designCanvas"), state.activeSceneIndex, 0.3);
+    }
+
+    /* ========================================================================
+       AUDIO STUDIO (Web Audio / MediaRecorder + MP3/WAV Upload)
+       ======================================================================== */
+    function populateSceneSelects() {
+      const opts = state.project.scenes.map((s, i) =>
+        `<option value="${i}" ${i === state.activeSceneIndex ? "selected" : ""}>Adegan ${i + 1}: ${escapeHtml(s.title)}</option>`
+      ).join("");
+      ["audioSceneSelect", "animSceneSelect"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = opts;
+      });
+    }
+
+    function loadAudioSceneUI() {
+      const idx = Number(document.getElementById("audioSceneSelect")?.value || 0);
+      const s = state.project.scenes[idx];
+      if (!s) return;
+      document.getElementById("audioTrimStart").value = s.audioTrimStart || 0;
+      document.getElementById("audioTrimEnd").value = s.audioTrimEnd || 0;
+      document.getElementById("audioVolume").value = s.audioVolume ?? 1;
+      document.getElementById("audioRate").value = s.audioRate ?? 1;
+      document.getElementById("lblVol").textContent = Math.round((s.audioVolume ?? 1) * 100);
+      document.getElementById("lblRate").textContent = (s.audioRate ?? 1).toFixed(2);
+    }
+
+    function saveAudioSettings() {
+      const idx = Number(document.getElementById("audioSceneSelect")?.value || 0);
+      const s = state.project.scenes[idx];
+      if (!s) return;
+      s.audioTrimStart = Number(document.getElementById("audioTrimStart").value) || 0;
+      s.audioTrimEnd = Number(document.getElementById("audioTrimEnd").value) || 0;
+      s.audioVolume = Number(document.getElementById("audioVolume").value) || 1;
+      s.audioRate = Number(document.getElementById("audioRate").value) || 1;
+      document.getElementById("lblVol").textContent = Math.round(s.audioVolume * 100);
+      document.getElementById("lblRate").textContent = s.audioRate.toFixed(2);
+    }
+
+    async function toggleRecording() {
+      const idx = Number(document.getElementById("audioSceneSelect")?.value || 0);
+      const btn = document.getElementById("btnRecord");
+      if (!isRecording) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          recordedChunks = [];
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
+          mediaRecorder.onstop = () => {
+            const blob = new Blob(recordedChunks, { type: "audio/webm" });
+            const reader = new FileReader();
+            reader.onload = () => {
+              state.project.scenes[idx].audioDataUrl = reader.result;
+              renderAudioStatusList();
+              showToast("Rekaman suara tersimpan pada adegan " + (idx + 1));
+            };
+            reader.readAsDataURL(blob);
+            stream.getTracks().forEach(t => t.stop());
+          };
+          mediaRecorder.start();
+          isRecording = true;
+          btn.textContent = "⏹ Stop Rekam";
+          showToast("Merekam suara...");
+        } catch (err) {
+          showToast("Mikrofon tidak tersedia atau izin ditolak.");
+        }
+      } else {
+        mediaRecorder.stop();
+        isRecording = false;
+        btn.textContent = "🎙 Rekam Suara";
+      }
+    }
+
+    function initAudioUpload() {
+      document.getElementById("audioUpload").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const idx = Number(document.getElementById("audioSceneSelect")?.value || 0);
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.project.scenes[idx].audioDataUrl = reader.result;
+          renderAudioStatusList();
+          showToast("Audio berhasil diunggah ke adegan " + (idx + 1));
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("bgmUpload").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.project.bgmDataUrl = reader.result;
+          bgmAudioUrl = reader.result;
+          showToast("Musik latar berhasil dipasang.");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function playSceneAudio() {
+      stopSceneAudio();
+      const idx = Number(document.getElementById("audioSceneSelect")?.value || 0);
+      const s = state.project.scenes[idx];
+      if (!s || !s.audioDataUrl) { showToast("Belum ada audio pada adegan ini."); return; }
+      const audio = new Audio(s.audioDataUrl);
+      audio.volume = Math.min(1, s.audioVolume ?? 1);
+      audio.playbackRate = s.audioRate ?? 1;
+      audio.currentTime = s.audioTrimStart || 0;
+      activeAudioEl = audio;
+      audio.play().catch(() => {});
+      if (s.audioTrimEnd > s.audioTrimStart) {
+        setTimeout(() => stopSceneAudio(), (s.audioTrimEnd - s.audioTrimStart) * 1000);
+      }
+    }
+
+    function stopSceneAudio() {
+      if (activeAudioEl) { activeAudioEl.pause(); activeAudioEl = null; }
+    }
+
+    function clearSceneAudio() {
+      const idx = Number(document.getElementById("audioSceneSelect")?.value || 0);
+      if (state.project.scenes[idx]) state.project.scenes[idx].audioDataUrl = "";
+      renderAudioStatusList();
+    }
+
+    function renderAudioStatusList() {
+      document.getElementById("audioStatusList").innerHTML = state.project.scenes.map((s, i) => `
+        <div class="scene-item row" style="justify-content:space-between;">
+          <span><strong>Adegan ${i + 1}:</strong> ${escapeHtml(s.title)}</span>
+          <span class="pill">${s.audioDataUrl ? "Audio Siap" : "Tanpa Audio"}</span>
+        </div>
+      `).join("");
+    }
+
+    /* ========================================================================
+       ANIMATION & SUBTITLE STUDIOS
+       ======================================================================== */
+    function loadAnimSceneUI() {
+      const idx = Number(document.getElementById("animSceneSelect")?.value || 0);
+      const s = state.project.scenes[idx];
+      if (!s) return;
+      document.getElementById("animEffect").value = s.effect || "fadeIn";
+      document.getElementById("animCharMove").value = s.movement || "menunjuk";
+      document.getElementById("animTransition").value = s.transition || "fade";
+      document.getElementById("animCharPos").value = s.position || "right";
+    }
+
+    function saveAnimSceneUI() {
+      const idx = Number(document.getElementById("animSceneSelect")?.value || 0);
+      const s = state.project.scenes[idx];
+      if (!s) return;
+      s.effect = document.getElementById("animEffect").value;
+      s.movement = document.getElementById("animCharMove").value;
+      s.transition = document.getElementById("animTransition").value;
+      s.position = document.getElementById("animCharPos").value;
+    }
+
+    function renderSubtitleEditor() {
+      const sub = state.project.subtitle;
+      document.getElementById("subEnabled").checked = sub.enabled;
+      document.getElementById("subSize").value = sub.size;
+      document.getElementById("subColor").value = sub.color;
+      document.getElementById("subBg").value = sub.bg;
+
+      document.getElementById("subtitleEditorList").innerHTML = state.project.scenes.map((s, i) => `
+        <div class="field">
+          <label>Subtitle Adegan ${i + 1}</label>
+          <input type="text" value="${escapeAttr(s.narration)}" onchange="updateSceneField(${i}, 'narration', this.value)" />
+        </div>
+      `).join("");
+    }
+
+    function saveSubtitleSettings() {
+      state.project.subtitle = {
+        enabled: document.getElementById("subEnabled").checked,
+        size: Number(document.getElementById("subSize").value) || 28,
+        color: document.getElementById("subColor").value,
+        bg: document.getElementById("subBg").value
+      };
+    }
+
+    /* ========================================================================
+       TIMELINE (Drag & Drop)
+       ======================================================================== */
+    function renderTimeline() {
+      const track = document.getElementById("timelineTrack");
+      track.innerHTML = state.project.scenes.map((s, i) => `
+        <div class="tl-block ${i === state.activeSceneIndex ? "selected" : ""}"
+             draggable="true"
+             data-idx="${i}"
+             onclick="selectTimelineScene(${i})">
+          <div style="font-weight:800; font-size:12.5px;">#${i + 1} ${escapeHtml(s.title)}</div>
+          <div class="muted">${s.duration}d • ${s.effect}</div>
+          <div class="row" style="margin-top:6px;">
+            <span class="pill">${s.audioDataUrl ? "🔊" : "🔇"}</span>
+            <span class="pill">${s.position}</span>
+          </div>
+        </div>
+      `).join("");
+
+      track.querySelectorAll(".tl-block").forEach(block => {
+        block.addEventListener("dragstart", () => block.classList.add("dragging"));
+        block.addEventListener("dragend", () => block.classList.remove("dragging"));
+        block.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          const dragging = track.querySelector(".dragging");
+          if (dragging && dragging !== block) {
+            const from = Number(dragging.dataset.idx);
+            const to = Number(block.dataset.idx);
+            const arr = state.project.scenes;
+            const [item] = arr.splice(from, 1);
+            arr.splice(to, 0, item);
+            state.activeSceneIndex = to;
+            renderTimeline();
+          }
+        });
+      });
+
+      const cur = state.project.scenes[state.activeSceneIndex];
+      if (cur) {
+        document.getElementById("timelineInspector").innerHTML = `
+          <div class="row">
+            <strong>Adegan Aktif:</strong> ${escapeHtml(cur.title)}
+            <label style="margin:0 0 0 12px;">Durasi (detik):</label>
+            <input type="number" min="2" max="60" style="width:90px;" value="${cur.duration}"
+                   onchange="updateSceneField(${state.activeSceneIndex}, 'duration', Number(this.value) || 5); renderTimeline();" />
+          </div>
+        `;
+      }
+    }
+
+    function selectTimelineScene(idx) {
+      state.activeSceneIndex = idx;
+      renderTimeline();
+    }
+
+    /* ========================================================================
+       CANVAS 9:16 RENDERER & PREVIEW PLAYBACK
+       ======================================================================== */
+    function drawStageFrame(canvas, sceneIdx, progress) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const s = state.project.scenes[sceneIdx] || state.project.scenes[0];
+      const d = state.project.design;
+      if (!s) return;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Camera effect transform
+      ctx.save();
+      let alpha = 1;
+      if (s.effect === "fadeIn") alpha = Math.min(1, progress * 3);
+      if (s.effect === "fadeOut") alpha = Math.max(0.15, 1 - progress * 0.85);
+      ctx.globalAlpha = alpha;
+
+      if (s.effect === "zoomIn") {
+        const sc = 1 + progress * 0.08;
+        ctx.translate(w / 2, h / 2);
+        ctx.scale(sc, sc);
+        ctx.translate(-w / 2, -h / 2);
+      } else if (s.effect === "zoomOut") {
+        const sc = 1.08 - progress * 0.08;
+        ctx.translate(w / 2, h / 2);
+        ctx.scale(sc, sc);
+        ctx.translate(-w / 2, -h / 2);
+      } else if (s.effect === "slide") {
+        ctx.translate((1 - Math.min(1, progress * 2.5)) * 120, 0);
+      } else if (s.effect === "pan") {
+        ctx.translate((progress - 0.5) * 36, 0);
+      }
+
+      // Backgrounds
+      const bgMap = {
+        pastel: ["#fdf7f2", "#f8dce4"],
+        kelas: ["#f6efe4", "#d9c3ad"],
+        lab: ["#eef6f8", "#cde3ea"],
+        perpustakaan: ["#f5ece2", "#c9a88a"]
+      };
+      const [c1, c2] = bgMap[d.bg] || bgMap.pastel;
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, c1);
+      g.addColorStop(1, c2);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      // Decorative school props
+      ctx.fillStyle = d.accentColor;
+      ctx.globalAlpha = alpha * 0.14;
+      ctx.beginPath();
+      ctx.arc(w * 0.85, h * 0.18, 120, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = alpha;
+
+      // Screen Card
+      const cardY = d.textPos === "top" ? 70 : d.textPos === "middle" ? 280 : 140;
+      ctx.fillStyle = d.cardColor;
+      roundRect(ctx, 42, cardY, w - 84, 240, 26);
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = d.accentColor;
+      ctx.stroke();
+
+      ctx.fillStyle = d.accentColor;
+      ctx.font = `bold 22px ${d.font}`;
+      ctx.textAlign = "center";
+      ctx.fillText((s.title || "").toUpperCase(), w / 2, cardY + 52);
+
+      ctx.fillStyle = "#3d2c24";
+      ctx.font = `bold 34px ${d.font}`;
+      wrapCanvasText(ctx, s.screenText || "", w / 2, cardY + 115, w - 130, 44);
+
+      // Character Presenter
+      const posX = s.position === "left" ? w * 0.28 : s.position === "center" ? w * 0.5 : w * 0.72;
+      let moveOffsetX = 0;
+      if (s.movement === "masukKeluar") moveOffsetX = Math.sin(progress * Math.PI) * 35 - 18;
+      if (s.movement === "tangan") moveOffsetX = Math.sin(progress * Math.PI * 4) * 10;
+
+      drawCharacterFigure(
+        ctx,
+        posX + moveOffsetX,
+        h * 0.67,
+        1.15,
+        state.project.character.uniform,
+        state.project.character.scale || 1.15,
+        state.project.character.offsetX || 0,
+        state.project.character.offsetY || 0,
+        progress * 6
+      );
+
+      // Subtitle
+      const sub = state.project.subtitle;
+      if (sub.enabled && s.narration) {
+        ctx.fillStyle = sub.bg;
+        roundRect(ctx, 36, h - 185, w - 72, 128, 18);
+        ctx.fill();
+        ctx.fillStyle = sub.color;
+        ctx.font = `bold ${sub.size}px ${d.font}`;
+        wrapCanvasText(ctx, s.narration, w / 2, h - 138, w - 110, sub.size + 6);
+      }
+
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      const paragraphs = String(text).split("\n");
+      let curY = y;
+      for (const p of paragraphs) {
+        const words = p.split(" ");
+        let line = "";
+        for (const word of words) {
+          const test = line ? line + " " + word : word;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            ctx.fillText(line, x, curY);
+            line = word;
+            curY += lineHeight;
+          } else {
+            line = test;
+          }
+        }
+        ctx.fillText(line, x, curY);
+        curY += lineHeight;
+      }
+    }
+
+    function togglePreviewPlay() {
+      if (isPlayingPreview) {
+        isPlayingPreview = false;
+        cancelAnimationFrame(previewAnimId);
+        stopSceneAudio();
+        document.getElementById("btnPlayPause").textContent = "▶ Putar";
+        return;
+      }
+      isPlayingPreview = true;
+      previewSceneElapsed = 0;
+      lastFrameTime = performance.now();
+      document.getElementById("btnPlayPause").textContent = "⏸ Pause";
+      previewLoop(lastFrameTime);
+    }
+
+    function previewLoop(now) {
+      if (!isPlayingPreview) return;
+      const dt = (now - lastFrameTime) / 1000;
+      lastFrameTime = now;
+      previewSceneElapsed += dt;
+
+      const s = state.project.scenes[state.activeSceneIndex];
+      const dur = Number(s?.duration) || 5;
+      const prog = Math.min(1, previewSceneElapsed / dur);
+      drawStageFrame(document.getElementById("previewCanvas"), state.activeSceneIndex, prog);
+      syncQuickEdit();
+
+      if (previewSceneElapsed >= dur) {
+        previewSceneElapsed = 0;
+        if (state.activeSceneIndex < state.project.scenes.length - 1) {
+          state.activeSceneIndex++;
+        } else {
+          isPlayingPreview = false;
+          document.getElementById("btnPlayPause").textContent = "▶ Putar";
+          return;
+        }
+      }
+      previewAnimId = requestAnimationFrame(previewLoop);
+    }
+
+    function prevPreviewScene() {
+      state.activeSceneIndex = Math.max(0, state.activeSceneIndex - 1);
+      previewSceneElapsed = 0;
+      syncQuickEdit();
+      drawStageFrame(document.getElementById("previewCanvas"), state.activeSceneIndex, 0.2);
+    }
+
+    function nextPreviewScene() {
+      state.activeSceneIndex = Math.min(state.project.scenes.length - 1, state.activeSceneIndex + 1);
+      previewSceneElapsed = 0;
+      syncQuickEdit();
+      drawStageFrame(document.getElementById("previewCanvas"), state.activeSceneIndex, 0.2);
+    }
+
+    function syncQuickEdit() {
+      const s = state.project.scenes[state.activeSceneIndex];
+      if (!s) return;
+      document.getElementById("quickTitle").value = s.title || "";
+      document.getElementById("quickScreenText").value = s.screenText || "";
+      document.getElementById("quickNarration").value = s.narration || "";
+      document.getElementById("previewMeta").textContent = `Adegan ${state.activeSceneIndex + 1} / ${state.project.scenes.length}`;
+    }
+
+    function applyQuickEdit() {
+      const s = state.project.scenes[state.activeSceneIndex];
+      if (!s) return;
+      s.title = document.getElementById("quickTitle").value;
+      s.screenText = document.getElementById("quickScreenText").value;
+      s.narration = document.getElementById("quickNarration").value;
+      drawStageFrame(document.getElementById("previewCanvas"), state.activeSceneIndex, 0.35);
+    }
+
+    /* ========================================================================
+       VIDEO EXPORT (Canvas + MediaRecorder WebM / MP4 Notice)
+       ======================================================================== */
+    async function startVideoExport() {
+      if (isExporting) return;
+      const res = document.getElementById("exportRes").value;
+      const fmt = document.getElementById("exportFormat").value;
+      if (fmt === "mp4-check") {
+        showToast("Encoder MP4 lokal (FFmpeg.wasm) belum terpasang; mengekspor WebM lokal sebagai alternatif.");
+      }
+
+      const width = res === "1080" ? 1080 : 720;
+      const height = res === "1080" ? 1920 : 1280;
+      const offCanvas = document.createElement("canvas");
+      offCanvas.width = width;
+      offCanvas.height = height;
+
+      const stream = offCanvas.captureStream(30);
+      const recorder = new MediaRecorder(stream, { mimeType: "video/webm;codecs=vp9" });
+      const chunks = [];
+      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+
+      isExporting = true;
+      document.getElementById("btnExportVideo").disabled = true;
+      const fill = document.getElementById("exportProgressFill");
+      const status = document.getElementById("exportStatusText");
+
+      recorder.start();
+      const totalDur = state.project.scenes.reduce((a, b) => a + (Number(b.duration) || 5), 0);
+      let elapsedTotal = 0;
+
+      for (let i = 0; i < state.project.scenes.length; i++) {
+        const sc = state.project.scenes[i];
+        const dur = Number(sc.duration) || 5;
+        const steps = dur * 15; // smooth local render
+        for (let k = 0; k < steps; k++) {
+          const prog = k / steps;
+          drawStageFrame(offCanvas, i, prog);
+          elapsedTotal = Math.min(totalDur, elapsedTotal + dur / steps);
+          const pct = Math.round((elapsedTotal / totalDur) * 100);
+          fill.style.width = pct + "%";
+          status.textContent = `Mengekspor Adegan ${i + 1}/${state.project.scenes.length} (${pct}%)...`;
+          await new Promise(r => setTimeout(r, 45));
+        }
+      }
+
+      recorder.stop();
+      await new Promise(r => { recorder.onstop = r; });
+
+      const blob = new Blob(chunks, { type: "video/webm" });
+      const url = URL.createObjectURL(blob);
+      const link = document.getElementById("downloadVideoLink");
+      link.href = url;
+      link.classList.remove("hidden");
+      status.textContent = "Ekspor selesai! Klik 'Unduh Hasil Video' untuk menyimpan ke perangkat.";
+      isExporting = false;
+      document.getElementById("btnExportVideo").disabled = false;
+      showToast("Video berhasil diekspor secara lokal.");
+    }
+
+    /* ========================================================================
+       PROJECT MANAGEMENT, BACKUP & OFFLINE FILE EXPORTERS
+       ======================================================================== */
+    async function saveCurrentProject() {
+      state.project.updatedAt = new Date().toISOString();
+      state.project.title = state.project.material.title || state.project.title;
+      await idbPut("projects", state.project);
+      state.projectsList = await idbGetAll("projects");
+      updateStats();
+      showToast("Proyek tersimpan di IndexedDB.");
+    }
+
+    async function createNewProject() {
+      state.project = createDefaultProject();
+      state.activeSceneIndex = 0;
+      await saveCurrentProject();
+      refreshActiveView();
+      showToast("Proyek baru dibuat.");
+    }
+
+    async function loadProjectById(id) {
+      const found = state.projectsList.find(p => p.id === id);
+      if (!found) return;
+      state.project = found;
+      state.activeSceneIndex = 0;
+      loadPresenterImage(found.character?.photoDataUrl || "", () => {
+        refreshActiveView();
+        showToast("Proyek dibuka: " + found.title);
+      });
+    }
+
+    async function deleteProjectById(id) {
+      await idbDelete("projects", id);
+      state.projectsList = await idbGetAll("projects");
+      renderProjectsList();
+      updateStats();
+      showToast("Proyek dihapus.");
+    }
+
+    function renderProjectsList() {
+      const el = document.getElementById("projectsList");
+      if (!state.projectsList.length) {
+        el.innerHTML = `<p class="muted">Belum ada proyek tersimpan di IndexedDB.</p>`;
+        return;
+      }
+      el.innerHTML = state.projectsList.map(p => `
+        <div class="scene-item row" style="justify-content:space-between;">
+          <div>
+            <strong>${escapeHtml(p.title)}</strong>
+            <div class="muted">${(p.scenes || []).length} adegan • ${new Date(p.updatedAt).toLocaleString("id-ID")}</div>
+          </div>
+          <div class="row">
+            <button class="btn btn-sm btn-soft" onclick="loadProjectById('${p.id}')">Buka</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteProjectById('${p.id}')">Hapus</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function exportProjectBackup() {
+      const blob = new Blob([JSON.stringify(state.project, null, 2)], { type: "application/json" });
+      triggerDownload(blob, "backup-animasi-guru-studio.json");
+    }
+
+    function importProjectBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          parsed.id = "proj_" + Date.now();
+          state.project = parsed;
+          await saveCurrentProject();
+          refreshActiveView();
+          showToast("Backup proyek berhasil dipulihkan.");
+        } catch {
+          showToast("File JSON tidak valid.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadOfflineManifest() {
+      const m = {
+        name: "ANIMASI GURU STUDIO",
+        short_name: "GuruStudio",
+        start_url: "./index.html",
+        display: "standalone",
+        background_color: "#fdf7f2",
+        theme_color: "#c96884"
+      };
+      triggerDownload(new Blob([JSON.stringify(m, null, 2)], { type: "application/json" }), "manifest.json");
+    }
+
+    function downloadOfflineSW() {
+      const sw = `const CACHE = "ags-offline-v1";\nself.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./","./index.html"]))));\nself.addEventListener("fetch", e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));`;
+      triggerDownload(new Blob([sw], { type: "application/javascript" }), "sw.js");
+    }
+
+    function downloadOfflineReadme() {
+      const txt = "ANIMASI GURU STUDIO — OFFLINE EDUCATIONAL VIDEO CREATOR\nJalankan secara lokal tanpa koneksi internet.\n";
+      triggerDownload(new Blob([txt], { type: "text/plain" }), "README.txt");
+    }
+
+    function triggerDownload(blob, filename) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    function renderDiagnostics() {
+      document.getElementById("settingsDiagnostics").innerHTML = `
+        Browser: ${escapeHtml(navigator.userAgent)}<br/>
+        IndexedDB: ${window.indexedDB ? "Aktif" : "Tidak tersedia"}<br/>
+        MediaRecorder: ${window.MediaRecorder ? "Didukung" : "Tidak didukung"}
+      `;
+    }
+
+    function syncFormsFromProject() {
+      const c = state.project.character;
+      document.getElementById("charName").value = c.name || "";
+      document.getElementById("charUniform").value = c.uniform || "batik";
+      document.getElementById("charPose").value = c.pose || "menyapa";
+      document.getElementById("charScale").value = c.scale || 1.15;
+      document.getElementById("charOffsetX").value = c.offsetX || 0;
+      document.getElementById("charOffsetY").value = c.offsetY || 0;
+
+      const m = state.project.material;
+      document.getElementById("matTitle").value = m.title || "";
+      document.getElementById("matSubject").value = m.subject || "";
+      document.getElementById("matGrade").value = m.grade || "";
+      document.getElementById("matTopic").value = m.topic || "";
+      document.getElementById("matGoal").value = m.goal || "";
+      document.getElementById("matAudience").value = m.audience || "";
+      document.getElementById("matDuration").value = m.duration || 60;
+
+      const d = state.project.design;
+      document.getElementById("designBg").value = d.bg || "pastel";
+      document.getElementById("designProp").value = d.prop || "buku";
+      document.getElementById("designFont").value = d.font || '"Segoe UI", Arial, sans-serif';
+      document.getElementById("designCardColor").value = d.cardColor || "#ffffff";
+      document.getElementById("designAccentColor").value = d.accentColor || "#c96884";
+      document.getElementById("designTextPos").value = d.textPos || "top";
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+    function escapeAttr(s) { return escapeHtml(s); }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      initNavigation();
+      initCharacterEvents();
+      initAudioUpload();
+      try {
+        await openDB();
+        state.projectsList = await idbGetAll("projects");
+        state.savedCharacters = await idbGetAll("characters");
+        if (state.projectsList.length > 0) {
+          state.project = state.projectsList[state.projectsList.length - 1];
+        }
+      } catch (err) {
+        showToast("IndexedDB tidak dapat diakses; berjalan di memori.");
+      }
+      loadPresenterImage(state.project.character?.photoDataUrl || "", () => {
+        navigateTo("home");
+      });
+    });
+  </script>
+</body>
+</html>
